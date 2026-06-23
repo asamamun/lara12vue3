@@ -1,227 +1,501 @@
 <template>
-  <div class="wrapper">
-    <!-- Navbar -->
-    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-      <div class="container-fluid">
-        <button class="navbar-toggler order-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
+  <div class="admin-layout">
+    <!-- Mobile Hamburger & Header -->
+    <header class="admin-header">
+      <div class="header-content">
+        <button class="sidebar-toggle" @click="toggleSidebar" type="button" aria-label="Toggle sidebar">
+          <i class="bi bi-list"></i>
         </button>
-        <div class="collapse navbar-collapse order-3" id="navbarCollapse">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <a class="nav-link" href="#" role="button" @click.prevent="toggleSidebar">
-                <i class="bi bi-list"></i>
+        <div class="header-title">Admin Dashboard</div>
+        <div class="header-actions">
+          <div class="user-menu">
+            <button class="btn-user" @click="toggleDropdown" type="button" aria-label="User menu">
+              <i class="bi bi-person-circle"></i>
+              <span class="d-none d-sm-inline ms-2">{{ authStore.userName }}</span>
+              <i class="bi bi-chevron-down ms-1"></i>
+            </button>
+            <div v-if="dropdownOpen" class="user-dropdown">
+              <a href="#" @click.prevent="handleProfileClick">
+                <i class="bi bi-person me-2"></i>Profile
               </a>
-            </li>
-            <li class="nav-item d-none d-md-block">
-              <router-link to="/admin" class="nav-link">Dashboard</router-link>
-            </li>
-          </ul>
-        </div>
-        <div class="order-md-last ms-auto">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <div class="dropdown">
-                <button class="btn btn-link nav-link dropdown-toggle" type="button" @click="dropdownOpen = !dropdownOpen" style="text-decoration: none;">
-                  <i class="bi bi-person-circle"></i>
-                  <span class="d-none d-md-inline ms-2">{{ authStore.userName || 'Admin' }}</span>
-                </button>
-                <ul class="dropdown-menu" :class="{ 'show': dropdownOpen }" @click.outside="dropdownOpen = false">
-                  <li><span class="dropdown-item-text"><strong>{{ authStore.userName }}</strong></span></li>
-                  <li><small class="dropdown-item-text text-muted d-block">{{ authStore.userRole }}</small></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="#" @click.prevent="handleGoHome"><i class="bi bi-house me-2"></i>View Frontend</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
-                </ul>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Sidebar -->
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
-      <a href="/admin" class="brand-link">
-        <span class="brand-text font-weight-light">Admin Panel</span>
-      </a>
-      <div class="sidebar">
-        <nav class="mt-2">
-          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
-            <li class="nav-item">
-              <router-link to="/admin" class="nav-link" :class="{ active: $route.name === 'admin-dashboard' }">
-                <i class="nav-icon bi bi-speedometer"></i>
-                <p>Dashboard</p>
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <router-link to="/admin/users" class="nav-link" :class="{ active: $route.name === 'admin-users' }">
-                <i class="nav-icon bi bi-people"></i>
-                <p>User Management</p>
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <a href="#" class="nav-link" @click.prevent="handleGoHome">
-                <i class="nav-icon bi bi-house"></i>
-                <p>Frontend Home</p>
+              <a href="#" @click.prevent="handleSettingsClick">
+                <i class="bi bi-gear me-2"></i>Settings
               </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </aside>
-
-    <!-- Content Wrapper -->
-    <div class="content-wrapper">
-      <!-- Content Header -->
-      <div class="content-header">
-        <div class="container-fluid">
-          <div class="row mb-2">
-            <div class="col-sm-6">
-              <h1 class="m-0">Admin Dashboard</h1>
+              <a href="#" @click.prevent="handleFrontendClick">
+                <i class="bi bi-house me-2"></i>View Frontend
+              </a>
+              <hr>
+              <a href="#" @click.prevent="handleLogoutClick" class="logout">
+                <i class="bi bi-box-arrow-right me-2"></i>Logout
+              </a>
             </div>
           </div>
         </div>
       </div>
+    </header>
 
-      <!-- Main content -->
-      <section class="content">
-        <div class="container-fluid">
-          <router-view />
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" v-if="sidebarOpen" @click="closeSidebar"></div>
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" :class="{ 'open': sidebarOpen }">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="bi bi-speedometer2"></i>
+          <span>Admin Panel</span>
         </div>
-      </section>
-    </div>
-
-    <!-- Footer -->
-    <footer class="main-footer">
-      <strong>Laravel Vue Starter Kit</strong>
-      <div class="float-end d-none d-sm-inline-block">
-        <b>Laravel 12</b> + <b>Vue 3</b> + <b>AdminLTE 4</b>
+        <button class="sidebar-close" @click="closeSidebar">
+          <i class="bi bi-x"></i>
+        </button>
       </div>
-    </footer>
+
+      <nav class="sidebar-nav">
+        <router-link 
+          to="/admin" 
+          class="nav-item"
+          :class="{ active: $route.name === 'admin-dashboard' }"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-speedometer"></i>
+          <span>Dashboard</span>
+        </router-link>
+        <router-link 
+          to="/admin/users" 
+          class="nav-item"
+          :class="{ active: $route.name === 'admin-users' }"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-people"></i>
+          <span>User Management</span>
+        </router-link>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" @click.prevent="handleFrontendClick" class="nav-item">
+          <i class="bi bi-house"></i>
+          <span>View Frontend</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <div class="container-fluid">
+        <router-view />
+      </div>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { toast } from 'vue3-toastify'
 
 const authStore = useAuthStore()
 const router = useRouter()
-const route = useRoute()
+
+const sidebarOpen = ref(false)
 const dropdownOpen = ref(false)
 
-// Initialize AdminLTE and handle sidebar toggle
-onMounted(() => {
-  // Add the main wrapper classes for AdminLTE layout
-  document.body.classList.add('layout-fixed', 'sidebar-mini')
-})
-
-onBeforeUnmount(() => {
-  document.body.classList.remove('layout-fixed', 'sidebar-mini', 'sidebar-collapse')
-})
-
+// Toggle sidebar
 function toggleSidebar() {
-  document.body.classList.toggle('sidebar-collapse')
+  sidebarOpen.value = !sidebarOpen.value
 }
 
-async function handleLogout() {
-  await authStore.logout()
-  toast.success('Logged out successfully')
-  router.push({ name: 'login' })
+// Close sidebar
+function closeSidebar() {
+  sidebarOpen.value = false
 }
 
-function handleGoHome() {
+// Toggle dropdown
+function toggleDropdown() {
+  console.log('toggleDropdown called, current:', dropdownOpen.value)
+  dropdownOpen.value = !dropdownOpen.value
+  console.log('after toggle:', dropdownOpen.value)
+}
+
+// Close dropdown
+function closeDropdown() {
   dropdownOpen.value = false
+}
+
+// Handle profile click
+function handleProfileClick() {
+  closeDropdown()
+}
+
+// Handle settings click
+function handleSettingsClick() {
+  closeDropdown()
+}
+
+// Handle frontend click
+function handleFrontendClick() {
+  closeSidebar()
+  closeDropdown()
   router.push({ name: 'home' })
 }
+
+// Handle logout click
+async function handleLogoutClick() {
+  closeDropdown()
+  try {
+    await authStore.logout()
+    toast.success('Logged out successfully')
+    router.push({ name: 'login' })
+  } catch (error) {
+    console.error('Logout error:', error)
+    toast.error('Logout failed')
+  }
+}
+
+// Close dropdown when clicking outside
+function handleDocumentClick(event) {
+  const userMenu = document.querySelector('.user-menu')
+  if (userMenu && !userMenu.contains(event.target)) {
+    closeDropdown()
+  }
+}
+
+// Handle escape key
+function handleEscapeKey(event) {
+  if (event.key === 'Escape') {
+    closeDropdown()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  document.addEventListener('keydown', handleEscapeKey)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('keydown', handleEscapeKey)
+})
 </script>
 
 <style scoped>
-/* Scoped overrides are unnecessary — AdminLTE CSS is loaded globally. */
-</style>
+:root {
+  --primary: #0d6efd;
+  --sidebar-bg: #f8f9fa;
+  --sidebar-text: #333;
+  --header-bg: #fff;
+  --header-border: #dee2e6;
+  --transition: all 0.3s ease;
+}
 
+.admin-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
 
+/* Header */
+.admin-header {
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  padding: 0 1rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: visible;
+}
 
-<style scoped>
-.dropdown {
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 1rem;
+  overflow: visible;
+}
+
+.sidebar-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: var(--transition);
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle:hover {
+  color: var(--primary);
+  background-color: #f0f0f0;
+}
+
+.sidebar-toggle:active {
+  background-color: #e0e0e0;
+}
+
+.header-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--sidebar-text);
+  flex: 1;
+}
+
+.header-actions {
+  position: relative;
+  overflow: visible;
+}
+
+.btn-user {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--sidebar-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-user:hover {
+  background-color: #f0f0f0;
+  color: var(--primary);
+}
+
+.btn-user:active,
+.btn-user:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* User Menu */
+.user-menu {
   position: relative;
 }
 
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 1000;
-  display: none;
-  min-width: 160px;
-  padding: 0.5rem 0;
-  margin-top: 0.125rem;
-  background-color: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 0.25rem;
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
+.user-dropdown {
+  position: fixed;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  min-width: 200px;
+  z-index: 2000;
+  top: auto;
+  right: 20px;
+  margin-top: 8px;
 }
 
-.dropdown-menu.show {
-  display: block;
-}
-
-.dropdown-item {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  clear: both;
-  color: #212529;
-  text-align: inherit;
-  white-space: nowrap;
-  background-color: transparent;
-  border: 0;
-  cursor: pointer;
+.user-dropdown a {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  color: #333;
   text-decoration: none;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  font-size: 14px;
 }
 
-.dropdown-item:hover,
-.dropdown-item:focus {
-  color: #16213e;
-  background-color: #e9ecef;
+.user-dropdown a:hover {
+  background-color: #f5f5f5;
 }
 
-.dropdown-item.text-danger {
-  color: #dc3545 !important;
+.user-dropdown a.logout {
+  color: #dc3545;
 }
 
-.dropdown-item.text-danger:hover {
-  background-color: #f8d7da;
+.user-dropdown a.logout:hover {
+  background-color: #fff5f5;
 }
 
-.dropdown-divider {
-  height: 0;
-  margin: 0.5rem 0;
-  overflow: hidden;
-  border-top: 1px solid #e9ecef;
+.user-dropdown hr {
+  margin: 4px 0;
+  border: none;
+  border-top: 1px solid #eee;
 }
 
-.dropdown-item-text {
-  display: block;
-  padding: 0.5rem 1rem;
-  color: #212529;
+/* Sidebar */
+.admin-sidebar {
+  position: fixed;
+  left: 0;
+  top: 60px;
+  width: 250px;
+  height: calc(100vh - 60px);
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--header-border);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+  z-index: 999;
+  overflow-y: auto;
 }
 
-.btn-link {
-  color: inherit;
+@media (max-width: 768px) {
+  .admin-sidebar {
+    position: fixed;
+    left: -250px;
+    top: 60px;
+    height: calc(100vh - 60px);
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .admin-sidebar.open {
+    left: 0;
+  }
+}
+
+.sidebar-header {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+
+.logo i {
+  font-size: 1.5rem;
+}
+
+.sidebar-close {
+  display: none;
   background: none;
   border: none;
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
+  font-size: 1.5rem;
   cursor: pointer;
+  color: var(--sidebar-text);
 }
 
-.nav-link {
-  cursor: pointer;
+@media (max-width: 768px) {
+  .sidebar-close {
+    display: block;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  font-size: 0.95rem;
+}
+
+.nav-item:hover {
+  background-color: #e9ecef;
+  color: var(--primary);
+  border-left-color: var(--primary);
+}
+
+.nav-item.active {
+  background-color: #e9ecef;
+  color: var(--primary);
+  border-left-color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item i {
+  font-size: 1.2rem;
+  min-width: 1.5rem;
+}
+
+.sidebar-footer {
+  padding: 1rem 0;
+  border-top: 1px solid var(--header-border);
+}
+
+.sidebar-footer .nav-item {
+  margin: 0;
+  border-left: 3px solid transparent;
+}
+
+/* Sidebar Overlay */
+.sidebar-overlay {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar-overlay {
+    display: block;
+  }
+}
+
+/* Main Content */
+.admin-main {
+  margin-left: 250px;
+  margin-top: 60px;
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .admin-main {
+    margin-left: 0;
+    padding: 1.5rem 1rem;
+  }
+}
+
+/* Scrollbar styling */
+.admin-sidebar::-webkit-scrollbar,
+.admin-main::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track,
+.admin-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb,
+.admin-main::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 3px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover,
+.admin-main::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
 </style>

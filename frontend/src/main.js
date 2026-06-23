@@ -7,16 +7,11 @@ import App from './App.vue'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 
-// Bootstrap Icons (used by AdminLTE v4 and our icons)
+// Bootstrap Icons
 import 'bootstrap-icons/font/bootstrap-icons.css'
 
-// FontAwesome (kept for the public site icons)
+// FontAwesome
 import '@fortawesome/fontawesome-free/css/all.min.css'
-
-// AdminLTE v4 (built on Bootstrap 5.3 — loads its CSS + the Layout/PushMenu/Treeview JS)
-import 'admin-lte/dist/css/adminlte.min.css'
-import 'overlayscrollbars/styles/overlayscrollbars.css'
-import 'admin-lte/dist/js/adminlte.min.js'
 
 // Vue3 Toastify
 import 'vue3-toastify/dist/index.css'
