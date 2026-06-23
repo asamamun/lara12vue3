@@ -54,9 +54,15 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // If user data is not loaded yet, try fetching
+  // If user data is not loaded yet, try fetching from session
+  // This is safe - it won't cause errors even if user is not authenticated
   if (authStore.isAuthenticated === false && authStore.user === null) {
-    await authStore.fetchUser()
+    try {
+      await authStore.fetchUser()
+    } catch (error) {
+      // User is not authenticated - continue normally
+      // They'll stay on public pages or be redirected to login if accessing protected routes
+    }
   }
 
   // Redirect authenticated users away from guest pages

@@ -30,9 +30,14 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Session expired or invalid — redirect to login
+      // Session expired or invalid — only redirect if on a protected page
       const currentPath = window.location.pathname
-      if (currentPath !== '/login' && currentPath !== '/register') {
+      
+      // List of public paths that shouldn't trigger redirect
+      const publicPaths = ['/login', '/register', '/', '/about', '/contact']
+      
+      // Only redirect if we're NOT on a public page or already on login/register
+      if (!publicPaths.includes(currentPath)) {
         window.location.href = '/login'
       }
     }
