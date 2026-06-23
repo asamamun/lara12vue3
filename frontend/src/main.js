@@ -15,7 +15,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css'
 
 // AdminLTE v4 (built on Bootstrap 5.3 — loads its CSS + the Layout/PushMenu/Treeview JS)
 import 'admin-lte/dist/css/adminlte.min.css'
-import 'overlayscrollbars/css/OverlayScrollbars.css'
+import 'overlayscrollbars/styles/overlayscrollbars.css'
 import 'admin-lte/dist/js/adminlte.min.js'
 
 // Vue3 Toastify
