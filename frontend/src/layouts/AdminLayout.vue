@@ -9,7 +9,7 @@
         <div class="collapse navbar-collapse order-3" id="navbarCollapse">
           <ul class="navbar-nav">
             <li class="nav-item">
-              <a class="nav-link" data-bs-toggle="sidebar" href="#" role="button">
+              <a class="nav-link" href="#" role="button" @click.prevent="toggleSidebar">
                 <i class="bi bi-list"></i>
               </a>
             </li>
@@ -20,19 +20,21 @@
         </div>
         <div class="order-md-last ms-auto">
           <ul class="navbar-nav">
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-person-circle"></i>
-                <span class="d-none d-md-inline ms-2">{{ authStore.userName || 'Admin' }}</span>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                <li><span class="dropdown-item-text"><strong>{{ authStore.userName }}</strong></span></li>
-                <li><small class="dropdown-item-text text-muted">{{ authStore.userRole }}</small></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#" @click.prevent="goToHome"><i class="bi bi-house me-2"></i>View Frontend</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
-              </ul>
+            <li class="nav-item">
+              <div class="dropdown">
+                <button class="btn btn-link nav-link dropdown-toggle" type="button" @click="dropdownOpen = !dropdownOpen" style="text-decoration: none;">
+                  <i class="bi bi-person-circle"></i>
+                  <span class="d-none d-md-inline ms-2">{{ authStore.userName || 'Admin' }}</span>
+                </button>
+                <ul class="dropdown-menu" :class="{ 'show': dropdownOpen }" @click.outside="dropdownOpen = false">
+                  <li><span class="dropdown-item-text"><strong>{{ authStore.userName }}</strong></span></li>
+                  <li><small class="dropdown-item-text text-muted d-block">{{ authStore.userRole }}</small></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" @click.prevent="handleGoHome"><i class="bi bi-house me-2"></i>View Frontend</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item text-danger" href="#" @click.prevent="handleLogout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                </ul>
+              </div>
             </li>
           </ul>
         </div>
@@ -42,7 +44,6 @@
     <!-- Sidebar -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
       <a href="/admin" class="brand-link">
-        <img src="https://via.placeholder.com/30" alt="Logo" class="brand-image img-circle elevation-3">
         <span class="brand-text font-weight-light">Admin Panel</span>
       </a>
       <div class="sidebar">
@@ -61,7 +62,7 @@
               </router-link>
             </li>
             <li class="nav-item">
-              <a href="#" class="nav-link" @click.prevent="goToHome">
+              <a href="#" class="nav-link" @click.prevent="handleGoHome">
                 <i class="nav-icon bi bi-house"></i>
                 <p>Frontend Home</p>
               </a>
@@ -103,7 +104,7 @@
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter, useRoute } from 'vue-router'
 import { toast } from 'vue3-toastify'
@@ -111,25 +112,21 @@ import { toast } from 'vue3-toastify'
 const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
+const dropdownOpen = ref(false)
 
 // Initialize AdminLTE and handle sidebar toggle
 onMounted(() => {
   // Add the main wrapper classes for AdminLTE layout
   document.body.classList.add('layout-fixed', 'sidebar-mini')
-
-  // Handle sidebar toggle button
-  const sidebarToggle = document.querySelector('[data-bs-toggle="sidebar"]')
-  if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', (e) => {
-      e.preventDefault()
-      document.body.classList.toggle('sidebar-collapse')
-    })
-  }
 })
 
 onBeforeUnmount(() => {
   document.body.classList.remove('layout-fixed', 'sidebar-mini', 'sidebar-collapse')
 })
+
+function toggleSidebar() {
+  document.body.classList.toggle('sidebar-collapse')
+}
 
 async function handleLogout() {
   await authStore.logout()
@@ -137,7 +134,8 @@ async function handleLogout() {
   router.push({ name: 'login' })
 }
 
-function goToHome() {
+function handleGoHome() {
+  dropdownOpen.value = false
   router.push({ name: 'home' })
 }
 </script>
@@ -147,3 +145,83 @@ function goToHome() {
 </style>
 
 
+
+<style scoped>
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1000;
+  display: none;
+  min-width: 160px;
+  padding: 0.5rem 0;
+  margin-top: 0.125rem;
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
+}
+
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  clear: both;
+  color: #212529;
+  text-align: inherit;
+  white-space: nowrap;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  color: #16213e;
+  background-color: #e9ecef;
+}
+
+.dropdown-item.text-danger {
+  color: #dc3545 !important;
+}
+
+.dropdown-item.text-danger:hover {
+  background-color: #f8d7da;
+}
+
+.dropdown-divider {
+  height: 0;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border-top: 1px solid #e9ecef;
+}
+
+.dropdown-item-text {
+  display: block;
+  padding: 0.5rem 1rem;
+  color: #212529;
+}
+
+.btn-link {
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.nav-link {
+  cursor: pointer;
+}
+</style>
