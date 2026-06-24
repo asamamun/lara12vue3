@@ -1,0 +1,138 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TYPES
+# ─────────────────────────────────────────────────────────────────────────────
+# GraphQL Types define the shape of the data you can query.
+# Every field is explicitly typed — no mystery about what comes back.
+#
+# Lighthouse maps these types to your Eloquent models automatically.
+# @hasMany / @belongsTo tell Lighthouse which Eloquent relationship to call.
+# ─────────────────────────────────────────────────────────────────────────────
+
+"""
+A registered user of the application.
+"""
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    role: String!
+    created_at: DateTime!
+
+    "Posts written by this user — resolved via User::posts() HasMany."
+    posts: [Post!]! @hasMany
+
+    "Comments written by this user — resolved via User::comments() HasMany."
+    comments: [Comment!]! @hasMany
+}
+
+"""
+A blog post authored by a User.
+"""
+type Post {
+    id: ID!
+    title: String!
+    body: String!
+    created_at: DateTime!
+
+    "The author — resolved via Post::user() BelongsTo."
+    user: User! @belongsTo
+
+    "Comments on this post — resolved via Post::comments() HasMany."
+    comments: [Comment!]! @hasMany
+}
+
+"""
+A comment on a Post, written by a User.
+"""
+type Comment {
+    id: ID!
+    body: String!
+    created_at: DateTime!
+
+    "The post this comment belongs to."
+    post: Post! @belongsTo
+
+    "The user who wrote this comment."
+    user: User! @belongsTo
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# QUERIES
+# ─────────────────────────────────────────────────────────────────────────────
+# Queries are READ-ONLY operations.
+#
+# Lighthouse directives on query fields:
+#   @all      → calls Model::all() and returns a plain array
+#   @find     → calls Model::where($arg)->first(), returns a single item or null
+#   @paginate → wraps results in a Paginator (adds paginatorInfo automatically)
+#   @eq       → turns a GraphQL argument into a WHERE arg = value clause
+# ─────────────────────────────────────────────────────────────────────────────
+
+type Query {
+    "List all users. @all returns every row."
+    users: [User!]! @all
+
+    "Find one user by primary key. @find returns null if not found."
+    user(id: ID! @eq): User @find
+
+    "Paginated list of posts. @paginate adds paginatorInfo to the response."
+    posts(first: Int! = 10, page: Int): [Post!]! @paginate
+
+    "Find a single post by ID."
+    post(id: ID! @eq): Post @find
+
+    "All comments filtered by post_id. @eq turns the arg into a WHERE clause."
+    comments(post_id: ID @eq): [Comment!]! @all
+
+    "Find a single comment by ID."
+    comment(id: ID! @eq): Comment @find
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MUTATIONS
+# ─────────────────────────────────────────────────────────────────────────────
+# Mutations WRITE data — create, update, or delete records.
+#
+# Lighthouse directives:
+#   @create → INSERT: takes the arguments as fillable attributes
+#   @update → UPDATE: finds by id, fills remaining args
+#   @delete → DELETE: finds by id, deletes, returns the deleted model
+# ─────────────────────────────────────────────────────────────────────────────
+
+type Mutation {
+    "Create a new post. Lighthouse maps args to Post::create([...])."
+    createPost(
+        user_id: ID!
+        title: String!
+        body: String!
+    ): Post! @create
+
+    "Update an existing post — only provided fields are changed."
+    updatePost(
+        id: ID!
+        title: String
+        body: String
+    ): Post @update
+
+    "Delete a post and return the deleted record."
+    deletePost(id: ID!): Post @delete
+
+    "Create a new comment on a post."
+    createComment(
+        post_id: ID!
+        user_id: ID!
+        body: String!
+    ): Comment! @create
+
+    "Update a comment's body."
+    updateComment(
+        id: ID!
+        body: String!
+    ): Comment @update
+
+    "Delete a comment."
+    deleteComment(id: ID!): Comment @delete
+}

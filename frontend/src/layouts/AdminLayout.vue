@@ -68,6 +68,37 @@
           <i class="bi bi-people"></i>
           <span>User Management</span>
         </router-link>
+
+        <!-- ── GraphQL section ─────────────────────────── -->
+        <div class="nav-section-label">GraphQL</div>
+
+        <router-link
+          to="/admin/graphql/users"
+          class="nav-item"
+          :class="{ active: $route.name === 'graphql-users' }"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-people-fill text-primary"></i>
+          <span>Users</span>
+        </router-link>
+        <router-link
+          to="/admin/graphql/posts"
+          class="nav-item"
+          :class="{ active: $route.name === 'graphql-posts' }"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-file-richtext-fill text-success"></i>
+          <span>Posts</span>
+        </router-link>
+        <router-link
+          to="/admin/graphql/comments"
+          class="nav-item"
+          :class="{ active: $route.name === 'graphql-comments' }"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-chat-dots-fill text-warning"></i>
+          <span>Comments</span>
+        </router-link>
       </nav>
 
       <div class="sidebar-footer">
@@ -431,6 +462,15 @@ onUnmounted(() => {
 .nav-item i {
   font-size: 1.2rem;
   min-width: 1.5rem;
+}
+
+.nav-section-label {
+  padding: 1.1rem 1rem 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
 }
 
 .sidebar-footer {

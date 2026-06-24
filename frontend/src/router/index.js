@@ -36,7 +36,16 @@ const routes = [
     children: [
       { path: '', name: 'admin-dashboard', component: () => import('@/pages/admin/Dashboard.vue') },
       { path: 'users', name: 'admin-users', component: () => import('@/pages/admin/UserManagement.vue') },
+      // ── GraphQL learning pages (inside admin layout) ──────────────
+      { path: 'graphql/users',    name: 'graphql-users',    component: () => import('@/pages/graphql/UsersPage.vue') },
+      { path: 'graphql/posts',    name: 'graphql-posts',    component: () => import('@/pages/graphql/PostsPage.vue') },
+      { path: 'graphql/comments', name: 'graphql-comments', component: () => import('@/pages/graphql/CommentsPage.vue') },
     ],
+  },
+  {
+    // Keep /graphql/* as a redirect to the admin versions
+    path: '/graphql/:page(.*)',
+    redirect: to => ({ path: `/admin/graphql/${to.params.page}` }),
   },
   {
     path: '/:pathMatch(.*)*',
